@@ -1,0 +1,40 @@
+name: Epic
+description: Track a multi-issue architectural phase across HexCore boundaries.
+title: "[Epic] "
+labels: ["epic"]
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective and Scope
+      description: State the architectural capability and why it exists in HexCore.
+    validations:
+      required: true
+  - type: textarea
+    id: layers
+    attributes:
+      label: Hexagonal Layer(s) and Crate Boundaries
+      description: Identify which crates or seams this epic touches (hexcore-core, hexcore-ports, adapters, supervisor, composition root).
+    validations:
+      required: true
+  - type: textarea
+    id: invariants
+    attributes:
+      label: Architectural Invariants
+      description: List the mechanical invariants, failure conditions, and Rust 1.100.x guarantees enforced by this epic.
+    validations:
+      required: true
+  - type: textarea
+    id: children
+    attributes:
+      label: Sequenced Child Issues
+      description: Checklist of child issues belonging to this epic.
+    validations:
+      required: false
+  - type: textarea
+    id: exit_criteria
+    attributes:
+      label: Exit Criteria and Verification Evidence
+      description: Concrete artifacts, checks, or property tests required before closing this epic.
+    validations:
+      required: true

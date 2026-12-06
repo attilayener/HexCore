@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Sans-I/O Hexagonal Architecture Specification
+    url: https://github.com/kmosoti/HexCore/blob/main/docs/architecture/01-sans-io-hexagonal-architecture.md
+    about: Review the architectural laws, crate boundaries, and invariants before opening a new specification or ADR issue.
