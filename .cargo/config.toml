@@ -1,0 +1,7 @@
+# Cargo 1.100 supply-chain cooldown: a crates.io version published less than
+# seven days ago cannot be selected during dependency resolution.
+[registries.crates-io]
+min-publish-age = "7 days"
+
+[resolver]
+incompatible-publish-age = "deny"
