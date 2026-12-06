@@ -63,6 +63,37 @@ flowchart LR
 - **Driven Adapters (Opt-In Topologies and Verification).** Implement single-thread execution, shared-context Planner/Executor splits, public-board Swarm coordination, and milestone-rotated Teamwork campaigns with Git worktree isolation and adversarial anti-mocking gates.
 - **Composition Root (`hexcore-runtime`).** Wires concrete adapters to ports inside a single link-time-optimized (LTO) binary, executes pre-main OS sandbox re-execution where required, and runs the asynchronous event driver around the synchronous `hexcore-core` state machine.
 
+## Workspace Crate Topology and Dependency Edges
+
+The root `Cargo.toml` is the authoritative workspace manifest: Rust `1.100.1`, edition `2024`, resolver `3`. `.cargo/config.toml` applies the `min-publish-age = "7 days"` crates.io cooldown and `incompatible-publish-age = "deny"`, so a version younger than the cooldown is rejected during resolution. Cargo `1.100` emits `cargo::unused_dependencies = warn` by default, which the workspace relies on without adding a redundant opt-in key. The workspace sets `unsafe_code = "forbid"`; `hexcore-core` and `hexcore-ports` repeat `#![forbid(unsafe_code)]` at crate level so the ban survives removal from workspace lints.
+
+| Crate | Manifest | Permitted workspace dependencies | Status |
+| :--- | :--- | :--- | :--- |
+| `hexcore-core` | `crates/hexcore-core` | none | boundary scaffold; domain model in #6 and #7 |
+| `hexcore-ports` | `crates/hexcore-ports` | `hexcore-core` only | boundary scaffold; port traits in #9, #15, #16 |
+| `adapters/<name>` | `adapters/<name>` | `hexcore-core`, `hexcore-ports`; no sibling adapter | added by #17, #18, #20, #21, #22, #24, #25 |
+| `hexcore-runtime` | `crates/hexcore-runtime` | `hexcore-core`, `hexcore-ports`, adapters | composition-root scaffold |
+| `xtask` | `xtask` | none | build-time tool; no runtime crate may depend on it |
+
+Edge-check rules applied to `cargo metadata --format-version 1`:
+
+1. `hexcore-core` declares zero workspace dependencies, matching effect closure.
+2. `hexcore-ports` declares only `hexcore-core`.
+3. An `adapters/*` crate declares only inward edges (`hexcore-ports`, optionally `hexcore-core`); lateral adapter-to-adapter edges fail the check.
+4. `hexcore-runtime` may depend inward on all runtime crates; no crate may depend on `hexcore-runtime`.
+5. `xtask` is not a dependency of any workspace member.
+
+Verification commands, with exact output and exit status recorded:
+
+```text
+cargo metadata --no-deps --format-version 1
+cargo metadata --format-version 1
+cargo check --workspace --all-targets
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+```
+
+A violated rule 1–5 fails the edge check. Any check that was not executed is recorded as `not_run`, never inferred as `passed`. The ambient-effect deny list and the executable `cargo xtask arch` checker are specified by #3.
 ## Canonical Nine-Phase Sans-I/O Execution Lifecycle
 
 Every discrete `Step` advances through nine deterministic phases. The pure core maintains the phase cursor and emits `EffectCommand` descriptors; the outer runtime executes each external operation and feeds the result back as a `CoreInput` event.
