@@ -94,6 +94,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 ```
 
 A violated rule 1–5 fails the edge check. Any check that was not executed is recorded as `not_run`, never inferred as `passed`. The ambient-effect deny list and the executable `cargo xtask arch` checker are specified by #3.
+
 ## Canonical Nine-Phase Sans-I/O Execution Lifecycle
 
 Every discrete `Step` advances through nine deterministic phases. The pure core maintains the phase cursor and emits `EffectCommand` descriptors; the outer runtime executes each external operation and feeds the result back as a `CoreInput` event.
